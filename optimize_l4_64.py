@@ -10,15 +10,16 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import linprog, minimize
 
-sys.path.insert(0, "/tmp/p13-work")
-sys.path.insert(0, "/tmp/p13-work/tasks/quantum-backflow-bound-v2/tests/files")
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from fiber_solver import power_for, region_values
 from optimize_l4 import load_full_bank, off_negative_coeff, off_positive_coeff, solve_tail_aware_lp
 from refine_minimax import eval_all
 
 
 def build_512_bank():
-    cache_p = Path("/tmp/p13-work/bank_512.npz")
+    cache_p = ROOT / "bank_512.npz"
     if cache_p.exists():
         d = np.load(cache_p)
         return d["k_list"], d["eta"], d["a0"], d["z0"], d["D"], d["Z"]
@@ -105,7 +106,7 @@ def main():
         "gamma": round(float(gamma_sub), 10),
     }
     exact_budget = sum((Fraction.from_float(abs(r["weight"])) for r in regions), Fraction())
-    out_path = Path("/tmp/p13-work/candidate_l4_64.json")
+    out_path = ROOT / "candidate_l4_64.json"
     out_path.write_text(json.dumps(cert, indent=2) + "\n")
     print(f"\nSaved {len(regions)} regions to {out_path} | predicted_U={val_sub:.9f} | exact_budget={float(exact_budget):.6f} | bytes={out_path.stat().st_size}")
 
