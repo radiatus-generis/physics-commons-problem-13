@@ -84,3 +84,13 @@ Under the optimizer's `extent = 128` inner grid (`alpha = 1/128`, `T_max = 40`),
   3. `2026-12-03T00:47:14Z` — `certificate_l3_038589447.json` (`3cbb054baa4464e669c37ba9503c212484d6942e54a6bc207c48ca044d41a789`).
   4. `2026-12-03T01:04:10Z` — `optimize_l4_64.py` (`d232dc42bca5c6605d1edddd9e090686bc3f990ded7a1bddff361faa499cd501`) → `submission/certificate.json` (`7fe166cd72ef8acdadc6b5f9840e64c8fbcac4e6e07fe3ea44f9c18d1c505b88`, `2,702` bytes).
   5. `2026-12-04T03:53:52Z` — Independent 128-bit Arb `parity` replay (`vertical_moments.py`, `verify_uniform.py`, `validate.py`, `finalize.py`, `2930.75s` on shared 2-core host) certifying `U = 0.038589314` (`determinant-and-bounded-variation`).
+
+---
+
+## Literature References
+
+1. **A. J. Bracken and G. F. Melloy**, *Probability backflow and a new dimensionless quantum number*, *J. Phys. A: Math. Gen.* **27**, 2197–2211 (1994). DOI: [`10.1088/0305-4470/27/6/040`](https://doi.org/10.1088/0305-4470/27/6/040)
+2. **S. P. Eveson, C. J. Fewster, and R. Verch**, *Quantum inequalities in quantum mechanics*, *Ann. Henri Poincaré* **6**, 1–30 (2005). DOI: [`10.1007/s00023-005-0197-9`](https://doi.org/10.1007/s00023-005-0197-9)
+3. **M. Penz, G. Grübl, S. Kreidl, and P. Hofmann**, *A new approach to quantum backflow*, *J. Phys. A: Math. Gen.* **39**, 423–433 (2006). DOI: [`10.1088/0305-4470/39/2/029`](https://doi.org/10.1088/0305-4470/39/2/029)
+4. **D. Trillo, T. P. Le, and M. Navascués**, *Quantum advantages for transportation tasks — projectiles, rockets and quantum backflow*, *npj Quantum Inf.* **9**, 69 (2023). DOI: [`10.1038/s41534-023-00739-z`](https://doi.org/10.1038/s41534-023-00739-z)
+5. **Maeda**, Post-freeze preprint v1.0 (tighter same-scope upper bound). DOI: [`10.5281/zenodo.24528980`](https://doi.org/10.5281/zenodo.24528980)
