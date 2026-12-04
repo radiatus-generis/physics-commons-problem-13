@@ -23,7 +23,7 @@ All optimizer and bank-generation modules use workspace-relative paths with pinn
 | [`fiber_solver.py`](fiber_solver.py) | Pinned dilation-fiber solver (`dilation-contour-1.0.0`, from task `tests/files/fiber_solver.py`) | `17fa3bc9fd6bf45c11640bd280563e6849ab71db699afc5c9e736b4a17311bbc` |
 | [`refine_minimax.py`](refine_minimax.py) | Minimax eigenvalue-loss evaluation (`eval_all`) | `5ab17a68ef75090d3b15f116500e479dbf356a4d6045ca33df59ba2ca8646ffd` |
 | [`build_bank_256.py`](build_bank_256.py) | 256-knot starting fiber bank generator (`fiber_bank_256.npz`) | `e06b5709b17008313925d8553a5bc6907137a5b9144cc30367ac8b228455721d` |
-| [`optimize_hybrid.py`](optimize_hybrid.py) | Initial 256-knot hybrid-grid cutting-plane LP | `6d7afd52cec8f808b2750e2aa4a89beeaafbc03069b4dae9e26fb3c763c7e6bf4` *(cleaned workspace-relative; backup `034cceb0b083a15b2750e2aa4a89beeaafbc03069b4dae9e26fb3c763c7e6bf4`)* |
+| [`optimize_hybrid.py`](optimize_hybrid.py) | Initial 256-knot hybrid-grid cutting-plane LP | `6d7afd52cec8f808b2750e2aa4a89beeaafbc03069b4dae9e26fb3c763c7e6bf4` *(repo workspace-relative; backup `p13-backup/optimize_hybrid.py` `034cceb0b083a15b2750e2aa4a89beeaafbc03069b4dae9e26fb3c763c7e6bf4`)* |
 | [`optimize_l4.py`](optimize_l4.py) | Tail-aware cutting-plane LP (`solve_tail_aware_lp`, `off_negative_coeff`, `off_positive_coeff`) | `ffeb92d9bc1ecf527b2fee085e28857a19788e55ab2beeddf8d74c8dbdf6fa9a` *(cleaned workspace-relative; backup `8539df2174713076733b9e9a465c773feaca21a79eb73e764316fce41d422e8f`)* |
 | [`optimize_l4_64.py`](optimize_l4_64.py) | 512-knot tail-aware LP + 64-knot active-set polish | `6367bd2d2e3ba428f9b47af3156990e4ae4e85d83ed66d6e93e6285b680dc26c` *(cleaned workspace-relative; backup `d232dc42bca5c6605d1edddd9e090686bc3f990ded7a1bddff361faa499cd501`)* |
 | [`submission/certificate.json`](submission/certificate.json) | Pinned 39-region `regions_parity` certificate | `7fe166cd72ef8acdadc6b5f9840e64c8fbcac4e6e07fe3ea44f9c18d1c505b88` |
@@ -41,7 +41,7 @@ All optimizer and bank-generation modules use workspace-relative paths with pinn
 
 ### 2. Optimization Frequency/Quadrature Grid and Cuts (`0.038585909`)
 - **Inner grid (`6,401` points):** `eta in [-128, 128]` at `step = 0.04`, computed with `region_values(k, 128, 0.04, 20, 96)` (`alpha = 1/128`, `T_max = 40`, Gauss-Legendre `order = 96`).
-- **Outer grid (`3,199` points):** `[-16384, -2056]` at `step = 16.0`, `[-2046, -514]` at `step = 2.0`, `[-512, -128.5]` at `step = 0.5`, and `[128.5, 512]` at `step = 0.5`, computed with `region_values(k, 16384, 0.5, 17, 64)`.
+- **Outer grid (`3,199` points):** `[-16376, -2056]` at `step = 16.0` (via `-np.arange(2056.0, 16384.5, 16.0)`, sampling down to `-16376`), `[-2046, -514]` at `step = 2.0`, `[-512, -128.5]` at `step = 0.5`, and `[128.5, 512]` at `step = 0.5`, computed with `region_values(k, 16384, 0.5, 17, 64)`.
 - **Asymptotic endpoints (`2` points):** `eta -> -inf` (`a=0, D=0, Z=0`) and `eta -> +inf` (`a=1, D=1, Z=0`), giving `9,602` total evaluation rows.
 - **Cutting-plane LP (`solve_tail_aware_lp`):**
   - Exact linear constraint for `negative_tail` at `M = 16384` (using `off_negative_coeff`, minimized over `delta in {0.01, ..., 0.99}`), always retained as row 0.
@@ -52,12 +52,14 @@ The earlier duality-gap claim (`1.17e-07` / LP lower bound `0.038585791`) is **e
 
 The **exact verified primal objective** of the pinned [`submission/certificate.json`](submission/certificate.json) is:
 - **Optimizer 9,602-row grid (`eval_candidate_on_eta`):**
-  - `max_f = 0.038585908684` (rounded `0.038585909`, attained at `eta = -1.2400`)
+  - `max_f = 0.038585908684` (**rounded `binary64` grid maximum**, unvalidated floating-point grid evaluation prior to Arb certification; rounded `0.038585909`, attained at `eta = -1.2400`)
   - `neg_tail = 0.038585772464`
   - `pos_tail = 0.026680864042`
   - `T = -0.025377810100`, `exact_budget = 55.527063693300`
 - **Official 128-bit Arb `parity` verifier (`verify_uniform.py` + `finalize.py`):**
-  - `grid_upper = [0.038587034005636756238579211577333347039 +/- 7.86e-41]` at `worst_eta = -113.24` (`1,638,401` finite nodes on `[-16384, 16384]` at `eta_step = 0.02`)
+  - `grid_upper = [0.038587034005636756238579211577333347039 +/- 7.86e-41]` at `worst_eta = -113.24` (`1,638,401` finite nodes on `[-16384, 16384]` at `eta_step = 0.02`):
+    - **Full Arb enclosure interval:** `[0.0385870340056367562385792115773333470389214, 0.0385870340056367562385792115773333470390786]`
+    - **Outward grid upper endpoint (`midpoint + radius`):** `0.0385870340056367562385792115773333470390786` (rounded `0.038587034`)
   - `negative_tail = [0.03858577246365823521847101130326161998 +/- 2.08e-39]`
   - `positive_tail = [0.0266808640415490345416256516434419377 +/- 5.68e-38]`
   - `interpolation = [0.00010562325426623431249916462233715250109 +/- 4.23e-42]`
@@ -74,15 +76,22 @@ Under the optimizer's `extent = 128` inner grid (`alpha = 1/128`, `T_max = 40`),
 
 ## Dated Provenance Record (UTC)
 
-- **Task Package:** `OpenPhysics-Bench/openphysics-bench` (`tasks/quantum-backflow-bound-v2/`), HuggingFace revision `b6ab8142b8027270e68e599361aab7b64d3cb048` (`last_modified: 2026-12-03T19:55:19Z`), `solution/` and `answer_keys/` excluded.
+- **Original Task Copy & Inputs (Dec 3, 2026):** `OpenRSI-Foundation/openphysics-bench` (task `quantum-backflow-bound`, commit `9874732f3a16e76baab16fe3891df479f0cc9353`) with 256-knot and 512-knot fiber banks (`build_bank_256.py`, `optimize_l4_64.py`), `[-128, 128]` inner grid (`step = 0.04`), and `[-16376, 512]` outer grid, used to generate the original [`submission/certificate.json`](submission/certificate.json).
+- **Standalone Replay Task Copy (Dec 4, 2026):** `radiatus-generis/physics-commons-problem-13` + `OpenPhysics-Bench/openphysics-bench` (`tasks/quantum-backflow-bound-v2/`, HuggingFace revision `b6ab8142b8027270e68e599361aab7b64d3cb048`, `last_modified: 2026-12-03T19:55:19Z`), `solution/` and `answer_keys/` excluded.
   - `instruction.md` SHA-256: `4c2700dffaa68062a5abc385b78fb6089f75ef7ab88b10faaabe4a926977c875`
   - `tests/check.py` SHA-256: `edacde8c149db39390a21895c24430bd4010ace5970585114ad0be61d19e0d0f`
   - `tests/files/fiber_solver.py` SHA-256: `17fa3bc9fd6bf45c11640bd280563e6849ab71db699afc5c9e736b4a17311bbc`
-- **Run Sequence (from `p13-backup` UTC file mtimes & SHA-256):**
-  1. `2026-12-03T00:05:15Z` — `optimize_hybrid.py` (`034cceb0b083a15b2750e2aa4a89beeaafbc03069b4dae9e26fb3c763c7e6bf4`): initial 256-knot hybrid LP.
-  2. `2026-12-03T00:31:01Z` — `optimize_l4.py` (`8539df2174713076733b9e9a465c773feaca21a79eb73e764316fce41d422e8f`) → `candidate_l4.json` (`3cbb054baa4464e669c37ba9503c212484d6942e54a6bc207c48ca044d41a789`).
+- **Literature & Benchmark Roles by Stage:**
+  - *Baseline L1/L2 reference bounds:* Bracken & Melloy (1994), Eveson, Fewster & Verch (2005), Penz et al. (2006), and Trillo, Le & Navascués (2023, frozen comparator `0.0725`).
+  - *Independent numerical search (Dec 3, 2026):* HiGHS cutting-plane LP over 256-knot and 512-knot fiber banks.
+  - *Arb interval certification (Dec 4, 2026):* 128-bit Arb `parity` replay (`vertical_moments.py`, `verify_uniform.py`, `validate.py`, `finalize.py`) certifying `U = 0.038589314`.
+  - *Post-freeze scope qualification:* `target_history` (`0.03860` on `2026-11-26`, `0.03850` on `2026-11-27`) and Maeda's post-freeze preprint v1.0 (DOI `10.5281/zenodo.24528980`).
+- **Run Sequence (Retrospective Reconstruction):**
+  No dated run log was saved in `p13-backup` or `/tmp/p13*`. The stage-by-stage timeline below is a **retrospective reconstruction** from `p13-backup` filesystem `mtime`s. **Directly verifiable:** exact SHA-256 hashes of pinned scripts, `submission/certificate.json`, and deterministic Arb replay outputs. **Reconstructed:** execution order and timestamps inferred from `p13-backup` `mtime`s:
+  1. `2026-12-03T00:05:15Z` — `p13-backup/optimize_hybrid.py` (`034cceb0b083a15b2750e2aa4a89beeaafbc03069b4dae9e26fb3c763c7e6bf4`): initial 256-knot hybrid LP.
+  2. `2026-12-03T00:31:01Z` — `p13-backup/optimize_l4.py` (`8539df2174713076733b9e9a465c773feaca21a79eb73e764316fce41d422e8f`) → `candidate_l4.json` (`3cbb054baa4464e669c37ba9503c212484d6942e54a6bc207c48ca044d41a789`).
   3. `2026-12-03T00:47:14Z` — `certificate_l3_038589447.json` (`3cbb054baa4464e669c37ba9503c212484d6942e54a6bc207c48ca044d41a789`).
-  4. `2026-12-03T01:04:10Z` — `optimize_l4_64.py` (`d232dc42bca5c6605d1edddd9e090686bc3f990ded7a1bddff361faa499cd501`) → `submission/certificate.json` (`7fe166cd72ef8acdadc6b5f9840e64c8fbcac4e6e07fe3ea44f9c18d1c505b88`, `2,702` bytes).
+  4. `2026-12-03T01:04:10Z` — `p13-backup/optimize_l4_64.py` (`d232dc42bca5c6605d1edddd9e090686bc3f990ded7a1bddff361faa499cd501`) → `submission/certificate.json` (`7fe166cd72ef8acdadc6b5f9840e64c8fbcac4e6e07fe3ea44f9c18d1c505b88`, `2,702` bytes).
   5. `2026-12-04T03:53:52Z` — Independent 128-bit Arb `parity` replay (`vertical_moments.py`, `verify_uniform.py`, `validate.py`, `finalize.py`, `2930.75s` on shared 2-core host) certifying `U = 0.038589314` (`determinant-and-bounded-variation`).
 
 ---
