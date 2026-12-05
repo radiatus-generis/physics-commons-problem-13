@@ -72,6 +72,26 @@ The **exact verified primal objective** of the pinned [`submission/certificate.j
 ### 4. Reconciliation of `0.038585909` vs. Verifier Loss at `-113.24` (`0.038587034`)
 Under the optimizer's `extent = 128` inner grid (`alpha = 1/128`, `T_max = 40`), `fiber_solver.region_values` gives `loss(-113.24) = 0.038585848388` and `loss(-1.24) = 0.038585908684`. However, at `eta = -113.24`, the contour shift `exp(-eta * alpha) = exp(113.24 / 128) ≈ 2.422` amplifies the horizontal truncation/quadrature error of `fiber_solver.py` near the `[-128, 128]` boundary (`~1.19e-6`): simply increasing `extent` to `256` (`alpha = 1/256`) in `fiber_solver.region_values` already raises `loss(-113.24)` to `0.038586384585` (`max = 0.038586385322`). The official 128-bit Arb verifier (`verify_uniform.py`, using `EXTENT = 16384`, `ALPHA = 1/1024`, `T = 48`, `N = 2^23`, 24th-order Euler–Maclaurin remainders, and degree-100 vertical moments) computes the rigorous enclosure `[0.038587034005636756238579211577333347039 +/- 7.86e-41]` at `worst_eta = -113.24`, and `finalize.py` adds the `determinant-and-bounded-variation` interval margin to certify `U = 0.038589314`.
 
+### 5. Official Verifier Receipts (`pc-intake:revision-3`)
+- **Verifier Script Path & Revision:** `tasks/quantum-backflow-bound-v2/tests/check.py` (SHA-256 `edacde8c149db39390a21895c24430bd4010ace5970585114ad0be61d19e0d0f`) from `OpenPhysics-Bench/openphysics-bench` (HuggingFace revision `b6ab8142b8027270e68e599361aab7b64d3cb048`, `last_modified: 2026-12-03T19:55:19Z`; `OpenRSI-Foundation/OpenPhysics-Bench` commit `9874732f3a16e76baab16fe3891df479f0cc9353` is the benchmark metadata repository).
+- **Exact CLI Command:**
+  ```bash
+  python3 tests/check.py submission/certificate.json
+  ```
+- **Certificate SHA-256:** `7fe166cd72ef8acdadc6b5f9840e64c8fbcac4e6e07fe3ea44f9c18d1c505b88` (`submission/certificate.json`, `2,702` bytes)
+- **Python & Package Versions (pinned in `requirements.txt`):**
+  - `python3`: `3.12.3`
+  - `numpy`: `2.2.6`
+  - `scipy`: `1.18.1`
+  - `python-flint`: `0.9.0`
+- **Exact Final Checker JSON:**
+  ```json
+  {"valid": true, "certified": true, "level": "B", "milestone": "L3", "score": 66.909363, "upper_bound": "0.038589314", "method": "determinant-and-bounded-variation", "protocol_version": "parity-arb-continuum-1.0.0", "records_version": "27a86091b007", "message": "independently recomputed; embedded record fallback"}
+  ```
+- **Effective Timeout & Solver Settings (`optimize_hybrid.py`) and `2,930.75s` Runtime:**
+  - `optimize_hybrid.py` uses `bundle_solve(..., max_iters=200, budget=240.0, l1_pen=1e-7)` with early-stopping `gap < 2e-7 and it > 5`, calling `scipy.optimize.linprog(..., method="highs")` with **no** `maxiter`, `maxfun`, or `time_limit` options and **no** stage wall-clock limits.
+  - The reported `2,930.75` seconds is the **total wall-clock runtime** of the standalone 128-bit Arb `parity` replay (`tests/check.py`) on a shared 2-core host (not the LP optimizer runtime), recorded as part of the **retrospective reconstruction** (no dated run log was saved in `p13-backup` or `/tmp/p13*`).
+
 ---
 
 ## Dated Provenance Record (UTC)
